@@ -1,0 +1,14 @@
+.env
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/weights/*.pt
+backend/weights/*_run/
+backend/data/
+*.db
+
+tests-bdd/reports/
+
+tests-bdd/reports/
