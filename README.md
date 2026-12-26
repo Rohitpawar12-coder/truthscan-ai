@@ -79,3 +79,36 @@ test metrics and dataset statistics; the Settings and Admin pages display them.
 ## Tests
 `cd backend && pytest` covers decision logic, frame sampling, split leakage, auth, privacy isolation, upload validation,
 the explicit model-not-ready path, and API plumbing (using a stub model **inside tests only**). Frontend: `npm run build`.
+
+## Results and limitations
+
+The trained model is not included in this repository. Train your own with `backend/training/README.md`.
+The numbers below come from one training run (EfficientNet-B0, 5 epochs, CPU) and will differ on your data.
+
+**Training data:** a public Kaggle dataset of real and fake face images. About 3,000 images per class were sampled;
+a face was found in roughly 80% of them (2,399 real and 2,353 fake face crops).
+
+**Held-out test split of that same dataset** (713 face crops, decision threshold 0.35 chosen on the validation split):
+
+| Metric | Value |
+|---|---|
+| Accuracy | 93.5% |
+| Precision | 96.7% |
+| Recall | 90.1% |
+| F1 | 93.3% |
+| ROC-AUC | 0.980 |
+
+Confusion matrix: 349 real images correct, 11 real flagged as fake, 35 fake missed, 318 fake caught.
+
+**What these numbers do not show**
+
+- They measure the same dataset the model was trained on. Photos from other cameras, WhatsApp-compressed images,
+  face swaps, video deepfakes and images from newer AI generators were not evaluated and will likely score lower.
+  Run `python -m training.evaluate --data <other dataset>` to measure this before relying on the model.
+- Images were treated as independent samples. If the dataset contains near-duplicates or the same person many times,
+  test results can be optimistic.
+- The face detector (OpenCV Haar cascade) finds frontal faces only. Other faces are reported as "No face found".
+- Scores are model estimates, not calibrated probabilities and not forensic proof.
+
+**Automated tests:** `tests-bdd/` holds Cucumber-style (Gherkin, `behave`) tests for accounts, validation, privacy and
+analysis behaviour, run against the live API with `python -m behave`. They check behaviour, not detection accuracy.
